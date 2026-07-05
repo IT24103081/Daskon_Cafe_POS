@@ -1,0 +1,55 @@
+<Window x:Class="daskoncafe_pos.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Restaurant POS System" Height="900" Width="1400"
+        WindowStartupLocation="CenterScreen"
+        Background="#ECF0F1">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="250"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Sidebar Navigation -->
+        <Border Grid.Column="0" Background="#2C3E50" Padding="0">
+            <!-- Header -->
+            <Border Background="#1A252F" Padding="20">
+                <StackPanel>
+                    <!-- Use a custom script font for the business name. Place your font file in Assets/Fonts and set Build Action=Resource. Replace 'CustomScript' with the font's family name if needed. -->
+                    <TextBlock Text="DasKon Café" FontSize="22" FontWeight="Bold" Foreground="White" Margin="0,0,0,5"
+                               FontFamily="pack://application:,,,/Assets/Fonts/#CustomScript"/>
+                    <TextBlock x:Name="UserNameDisplay" Text="Welcome, User" FontSize="11" Foreground="#BDC3C7"/>
+                </StackPanel>
+            </Border>
+        </Border>
+
+        <!-- Navigation Buttons -->
+        <StackPanel Grid.Column="0" Background="#2C3E50" Margin="0,100,0,0">
+            <Button Content="📊 Dashboard" Height="50" Background="#34495E" Foreground="White"
+                    FontSize="14" BorderThickness="0" Click="Dashboard_Click" Cursor="Hand"/>
+
+            <Button Content="💳 POS Terminal" Height="50" Background="#34495E" Foreground="White"
+                    FontSize="14" BorderThickness="0" Click="POSTerminal_Click" Cursor="Hand"/>
+            <Button Content="🏪 Counter Stock" Height="50" Background="#34495E" Foreground="White"
+                    FontSize="14" BorderThickness="0" Click="CounterStock_Click" Cursor="Hand"/>
+
+            <Button Content="📋 Bills History" Height="50" Background="#34495E" Foreground="White"
+                    FontSize="14" BorderThickness="0" Click="BillsHistory_Click" Cursor="Hand"/>
+
+            <Button Content="⚙️ Settings" Height="50" Background="#34495E" Foreground="White"
+                    FontSize="14" BorderThickness="0" Click="Settings_Click" Cursor="Hand"/>
+
+            <!-- Spacer -->
+            <StackPanel VerticalAlignment="Bottom" Height="100">
+                <Button Content="🚪 Logout" Height="50" Background="#E74C3C" Foreground="White"
+                        FontSize="14" BorderThickness="0" Click="Logout_Click" Cursor="Hand"
+                        Margin="0,250,0,0" VerticalAlignment="Bottom"/>
+            </StackPanel>
+        </StackPanel>
+
+        <!-- Main Content Area -->
+        <Border Grid.Column="1" Background="#ECF0F1">
+            <Frame x:Name="ContentFrame" NavigationUIVisibility="Hidden" Content="{x:Null}"/>
+        </Border>
+    </Grid>
+</Window>

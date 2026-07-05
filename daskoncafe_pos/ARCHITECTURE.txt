@@ -1,0 +1,132 @@
+RESTAURANT POS SYSTEM - ARCHITECTURE OVERVIEW
+===============================================
+
+┌─────────────────────────────────────────────────────────────────┐
+│                     USER INTERFACE LAYER                        │
+│                    (POSInterface.cs)                            │
+│  - Main Menu                                                   │
+│  - Order Management UI                                         │
+│  - Menu Display                                                │
+│  - Table Management UI                                         │
+│  - Reports View                                                │
+│  - Customer Management UI                                      │
+└──────────────────────────┬──────────────────────────────────────┘
+						   │
+┌──────────────────────────▼──────────────────────────────────────┐
+│                   SERVICES LAYER (Business Logic)               │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                 │
+│  ┌─────────────────────┐  ┌──────────────────────┐             │
+│  │   MenuService       │  │   OrderService       │             │
+│  ├─────────────────────┤  ├──────────────────────┤             │
+│  │ • GetAllItems()     │  │ • CreateOrder()      │             │
+│  │ • GetItemById()     │  │ • GetActiveOrders()  │             │
+│  │ • GetByCategory()   │  │ • AddItemToOrder()   │             │
+│  │ • AddMenuItem()     │  │ • RemoveItem()       │             │
+│  │ • UpdateMenuItem()  │  │ • CalculateTotal()   │             │
+│  │ • DeleteMenuItem()  │  │ • UpdateStatus()     │             │
+│  └─────────────────────┘  └──────────────────────┘             │
+│                                                                 │
+│  ┌─────────────────────┐  ┌──────────────────────┐             │
+│  │  PaymentService     │  │   TableService       │             │
+│  ├─────────────────────┤  ├──────────────────────┤             │
+│  │ • ProcessPayment()  │  │ • GetAllTables()     │             │
+│  │ • GetPaymentById()  │  │ • OccupyTable()      │             │
+│  │ • GetRevenue()      │  │ • ReleaseTable()     │             │
+│  │ • RevenueByMethod() │  │ • GetAvailableTables()          │
+│  └─────────────────────┘  └──────────────────────┘             │
+│                                                                 │
+│  ┌─────────────────────────────────────┐                       │
+│  │     CustomerService                 │                       │
+│  ├─────────────────────────────────────┤                       │
+│  │ • CreateCustomer()                  │                       │
+│  │ • GetCustomerById()                 │                       │
+│  │ • AddLoyaltyPoints()                │                       │
+│  │ • RedeemLoyaltyPoints()             │                       │
+│  └─────────────────────────────────────┘                       │
+│                                                                 │
+└──────────────────────────┬──────────────────────────────────────┘
+						   │
+┌──────────────────────────▼──────────────────────────────────────┐
+│                      MODELS LAYER (Data)                        │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                 │
+│  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐           │
+│  │MenuItem  │ │  Order   │ │ OrderItem│ │ Customer │           │
+│  ├──────────┤ ├──────────┤ ├──────────┤ ├──────────┤           │
+│  │ • Id     │ │ • Id     │ │ • Id     │ │ • Id     │           │
+│  │ • Name   │ │ • Number │ │ • ItemId │ │ • Name   │           │
+│  │ • Price  │ │ • Items  │ │ • Qty    │ │ • Phone  │           │
+│  │ • Category   │ • Total  │ │ • Price  │ │ • Email  │           │
+│  │ • PrepTime   │ • Status │ │ • Notes  │ │ • Points │           │
+│  └──────────┘ └──────────┘ └──────────┘ └──────────┘           │
+│                                                                 │
+│  ┌──────────┐ ┌──────────┐ ┌──────────┐                        │
+│  │  Table   │ │ Payment  │ │   User   │                        │
+│  ├──────────┤ ├──────────┤ ├──────────┤                        │
+│  │ • Id     │ │ • Id     │ │ • Id     │                        │
+│  │ • Number │ │ • Amount │ │ • Username   │                    │
+│  │ • Capacity   │ • Method │ │ • Role   │                        │
+│  │ • Occupied   │ • Date   │ │ • Email  │                        │
+│  │ • Order  │ │ • TxnId  │ │ • Active │                        │
+│  └──────────┘ └──────────┘ └──────────┘                        │
+│                                                                 │
+└──────────────────────────┬──────────────────────────────────────┘
+						   │
+┌──────────────────────────▼──────────────────────────────────────┐
+│                   UTILITIES LAYER                               │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                 │
+│  ┌────────────────────────────────────────┐                    │
+│  │         Helpers.cs                     │                    │
+│  │  • CurrencyFormatter - Format money    │                    │
+│  │  • DateTimeHelper - Format dates       │                    │
+│  │  • ValidationHelper - Validate inputs  │                    │
+│  └────────────────────────────────────────┘                    │
+│                                                                 │
+│  ┌────────────────────────────────────────┐                    │
+│  │         Logger.cs                      │                    │
+│  │  • LogInfo()                           │                    │
+│  │  • LogWarning()                        │                    │
+│  │  • LogError()                          │                    │
+│  └────────────────────────────────────────┘                    │
+│                                                                 │
+└─────────────────────────────────────────────────────────────────┘
+
+
+DATA FLOW EXAMPLE - CREATING AN ORDER
+=====================================
+
+1. User selects "Create New Order" from POSInterface
+2. POSInterface calls OrderService.CreateOrder(tableNumber)
+3. OrderService creates Order model with generated OrderNumber
+4. User selects menu items via UI
+5. POSInterface calls MenuService.GetAllItems() or GetByCategory()
+6. MenuService returns MenuItem objects
+7. User confirms items, UI calls OrderService.AddItemToOrder()
+8. OrderService adds OrderItem objects to Order
+9. OrderService.CalculateOrderTotal() computes: SubTotal → Tax → Total
+10. User confirms ready to pay
+11. POSInterface calls PaymentService.ProcessPayment()
+12. PaymentService creates Payment record and validates amount
+13. Order marked as Completed, Table released via TableService
+14. Report updated with transaction data
+
+
+KEY RELATIONSHIPS
+=================
+
+Order ──┬── OrderItem ──┬── MenuItem
+		│               └── Unit Price
+		│
+		├── Table (optional)
+		│
+		├── Customer (optional)
+		│
+		└── Payment (after payment processing)
+
+This structure ensures:
+✓ Clean separation of concerns
+✓ Easy testing and maintenance
+✓ Scalability for future features
+✓ Reusability of services across different UI implementations
